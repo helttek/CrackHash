@@ -1,0 +1,28 @@
+services:
+  worker-service:
+    build:
+      context: .
+    #      target: final
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: "${RABBITMQ_DEFAULT_USER}"
+      SPRING_RABBITMQ_PASSWORD: "${RABBITMQ_DEFAULT_PASSWORD}"
+      RABBITMQ_WORKER_QUEUE: "${RABBITMQ_WORKER_QUEUE}"
+      RABBITMQ_WORKER_EXCHANGE: "${RABBITMQ_WORKER_EXCHANGE}"
+      RABBITMQ_WORKER_ROUTING_KEY: "${RABBITMQ_WORKER_ROUTING_KEY}"
+      RABBITMQ_MANAGER_QUEUE: "${RABBITMQ_MANAGER_QUEUE}"
+      RABBITMQ_MANAGER_EXCHANGE: "${RABBITMQ_MANAGER_EXCHANGE}"
+      RABBITMQ_MANAGER_ROUTING_KEY: "${RABBITMQ_MANAGER_ROUTING_KEY}"
+    env_file:
+      - .env
+      - ../.env
+    expose:
+      - "${WORKER_SERVICE_INTERNAL_PORT}"
+    volumes:
+      - .:/worker-service
+    deploy:
+      mode: replicated
+      replicas: ${WORKER_SERVICE_COUNT}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
